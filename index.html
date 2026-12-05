@@ -1,1 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skintic - 1-Second AI K-Beauty Solution (skintic.ai)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #f1f5f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .phone-container { width: 100%; max-width: 420px; min-height: 860px; max-height: 95vh; background: #ffffff; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow-y: auto; border-radius: 16px; position: relative; }
+        header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; background: #fff; position: sticky; top: 0; z-index: 99; }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .btn-back { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; width: 32px; height: 32px; display: none; justify-content: center; align-items: center; font-size: 16px; font-weight: 800; color: #334155; cursor: pointer; }
+        .logo { font-size: 24px; font-weight: 900; background: linear-gradient(135deg, #ec4899 0%, #4f46e5 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; cursor: pointer; }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .lang-select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; color: #475569; background: #f8fafc; cursor: pointer; }
+        .btn-history { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #6d28d9; cursor: pointer; }
+        .page-view { display: none; width: 100%; flex-direction: column; padding: 24px 20px; flex: 1; }
+        .active-view { display: flex !important; }
+        .seasonal-banner { background: linear-gradient(90deg, #fff1f2 0%, #f5f3ff 100%); border: 1px solid #fbcfe8; border-radius: 12px; padding: 10px 14px; font-size: 12px; font-weight: 700; color: #9d174d; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; }
+        .badge { background: #f3e8ff; color: #7c3aed; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 9999px; margin-bottom: 12px; align-self: center; text-transform: uppercase; }
+        h1 { font-size: 26px; font-weight: 800; color: #0f172a; line-height: 1.25; margin-bottom: 8px; text-align: center; }
+        h1 span { color: #4f46e5; font-weight: 900; }
+        .description { font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 auto 20px; text-align: center; }
+        .phone-container:has(#view-home.active-view) { max-width: 760px; }
+        .home-intro { padding: 22px; border: 1px solid #f0e2f0; border-radius: 19px; background: linear-gradient(135deg, #fff9fc, #f1e3ff); margin-bottom: 16px; }
+        .home-intro h1 { text-align: left; font-size: clamp(32px, 7vw, 50px); letter-spacing: -.05em; }
+        .home-intro h1 span { color: #6235bf; }
+        .home-intro p { color: #60566c; font-size: 15px; line-height: 1.5; }
+        .profile-card { border: 1px solid #e9e1ef; border-radius: 20px; padding: clamp(14px, 3vw, 22px); margin-bottom: 18px; color: #211634; background: #fff; display: grid; gap: 14px; }
+        .profile-card h2 { font-size: 24px; letter-spacing: -.04em; }
+        .profile-card fieldset { min-width: 0; border: 0; }
+        .profile-card legend { margin-bottom: 7px; font-size: 15px; font-weight: 750; }
+        .profile-options { display: flex; flex-wrap: wrap; gap: 7px; }
+        .profile-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .profile-pill { position: relative; display: inline-flex; }
+        .profile-pill input { position: absolute; width: 1px; height: 1px; opacity: 0; top: 50%; left: 50%; pointer-events: none; }
+        .profile-pill span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e9e1ef; border-radius: 999px; background: #fff; color: #211634; font-size: 14px; line-height: 1.3; cursor: pointer; }
+        .profile-pill input:checked + span { border-color: #6235bf; background: #efe5ff; color: #46247f; }
+        .profile-pill input:focus-visible + span { outline: 3px solid #ae8be9; outline-offset: 2px; }
+        .tone-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #21163422; }
+        .profile-card .profile-safety { padding: 9px 13px 13px; background: #f7f3fb; border-radius: 13px; }
+        .profile-safety label { display: flex; align-items: start; gap: 9px; font-size: 14px; line-height: 1.4; }
+        .profile-safety label + label { margin-top: 8px; }
+        .profile-safety input { width: 17px; height: 17px; accent-color: #6235bf; flex: none; }
+        @media (max-width: 480px) { .profile-columns { grid-template-columns: 1fr; } }
+        .scan-card { width: 100%; background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 100%); border: 2px dashed #c084fc; border-radius: 20px; padding: 28px 20px; cursor: pointer; text-align: center; margin-bottom: 14px; }
+        .camera-box { width: 60px; height: 60px; background: #ffffff; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.08); font-size: 28px; }
+        .card-title { font-size: 17px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+        .card-sub { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+        .btn-scan { background: linear-gradient(90deg, #7c3aed 0%, #db2777 100%); color: #ffffff; border: none; padding: 11px 24px; border-radius: 9999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .scan-limit-text { font-size: 11px; color: #7c3aed; font-weight: 700; margin-top: 10px; }
+        .btn-quiz { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 20px; text-align: center; }
+        .partners { width: 100%; margin-top: auto; text-align: center; padding-top: 10px; }
+        .partner-title { font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: 1.2px; margin-bottom: 8px; text-transform: uppercase; }
+        .partner-list { display: flex; justify-content: center; gap: 14px; font-size: 12px; font-weight: 700; color: #475569; }
+        .report-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 18px; }
+        .report-title { font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+        .target-tag { display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; margin-top: 4px; }
+        .score-badge { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #fff; font-weight: 800; padding: 10px 14px; border-radius: 12px; font-size: 18px; text-align: center; }
+        .score-sub { font-size: 9px; display: block; margin-top: 2px; opacity: 0.9; }
+        .analysis-box { width: 100%; background: #f8fafc; border-radius: 16px; padding: 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
+        .bar-group { margin-bottom: 12px; }
+        .bar-group:last-child { margin-bottom: 0; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .bar-bg { width: 100%; height: 9px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 9999px; width: 0%; transition: width 1.1s ease-in-out; }
+        .ai-prescription { background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 14px; border-radius: 0 12px 12px 0; font-size: 12.5px; color: #4c1d95; line-height: 1.5; margin-bottom: 16px; font-weight: 500; }
+        .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        .btn-tool { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 8px; font-size: 11.5px; font-weight: 700; color: #1e293b; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .btn-tool.highlight { background: #fdf2f8; border-color: #fbcfe8; color: #be185d; }
+        .section-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .product-card { display: flex; align-items: center; background: #ffffff; border: 2px solid #4f46e5; border-radius: 14px; padding: 12px; margin-bottom: 12px; gap: 12px; }
+        .product-img { font-size: 30px; background: #f5f3ff; padding: 8px; border-radius: 10px; }
+        .product-info { flex: 1; }
+        .product-step { font-size: 10px; font-weight: 800; color: #db2777; text-transform: uppercase; }
+        .product-name { font-size: 14px; font-weight: 800; color: #1e293b; margin: 2px 0; }
+        .stock-badge { font-size: 10px; color: #059669; font-weight: 700; }
+        .product-price { font-size: 15px; font-weight: 900; color: #4f46e5; }
+        .upsell-card { display: flex; align-items: center; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 12px; margin-bottom: 20px; gap: 10px; cursor: pointer; }
+        .upsell-card input { width: 18px; height: 18px; accent-color: #db2777; }
+        .upsell-text { flex: 1; font-size: 12px; color: #334155; font-weight: 600; line-height: 1.3; }
+        .btn-primary { width: 100%; background: #0f172a; color: #ffffff; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
+        .btn-retake { width: 100%; background: #f1f5f9; color: #475569; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; color: #0f172a; }
+        .order-summary { background: #f8fafc; border-radius: 12px; padding: 14px; margin: 16px 0; font-size: 13px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; color: #475569; }
+        .summary-total { display: flex; justify-content: space-between; border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 8px; font-weight: 800; font-size: 15px; color: #0f172a; }
+        .btn-paypal { width: 100%; background: #ffc439; color: #003087; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; }
+        .confirm-box { text-align: center; padding: 20px 10px; }
+        .confirm-icon { font-size: 48px; margin-bottom: 12px; }
+        .order-num { background: #f1f5f9; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 14px; color: #4f46e5; display: inline-block; margin: 10px 0 20px; }
+        .revisit-guide { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; text-align: left; font-size: 12px; color: #1e40af; line-height: 1.5; margin-bottom: 20px; }
+        .overlay-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.75); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
+        .modal-card { background: #fff; width: 100%; max-width: 380px; border-radius: 20px; padding: 24px; text-align: center; max-height: 85vh; overflow-y: auto; }
+        .spinner { width: 46px; height: 46px; border: 5px solid #e2e8f0; border-top: 5px solid #7c3aed; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 18px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .history-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: left; }
+        .btn-reorder { background: #4f46e5; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; }
+        footer { padding: 16px 20px; background: #f8fafc; border-top: 1px solid #f1f5f9; text-align: center; font-size: 10.5px; color: #64748b; margin-top: auto; }
+        .disclaimer { color: #94a3b8; margin-bottom: 8px; line-height: 1.4; }
+        .legal-links span { cursor: pointer; text-decoration: underline; margin: 0 4px; }
 
+
+        /* Demo V2: Gen-Z Vibrant Blue + Violet + Coral Rose Theme */
+        /* Demo V2: Clean Harmonious Light Hero (No Heavy Dark Box) */
+        :root { --grad-genz: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); --grad-soft: linear-gradient(135deg, #f8faff 0%, #f5f3ff 100%); }
+        body, .phone-container { background: #f8fafc; }
+        .demo-hero { background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%); color: #0f172a; border: 1.5px solid #ddd6fe; border-radius: 22px; padding: 20px 18px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06); }
+        .demo-pill { display: inline-block; background: #ede9fe; color: #5b21b6; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+        .demo-hero h1 { color: #0f172a !important; font-size: 22px; font-weight: 800; line-height: 1.24; margin-bottom: 6px; letter-spacing: -0.02em; }
+        .demo-hero p { font-size: 13px; color: #475569; line-height: 1.45; margin-bottom: 14px; }
+        .demo-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .demo-step-box { background: #ffffff; border: 1px solid #ddd6fe; color: #4c1d95; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; font-weight: 800; }
+
+        
+        .demo-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px 14px; margin-bottom: 14px; }
+        .demo-sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 15px; font-weight: 800; color: #0f172a; }
+        .demo-3grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .demo-mcard { background: var(--grad-soft); border: 1.5px dashed #8b5cf6; border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+        .demo-mcard:hover { border-style: solid; border-color: #6d28d9; transform: translateY(-2px); }
+        .demo-mbtn { background: var(--grad-genz); color: #fff; font-size: 10px; font-weight: 800; padding: 6px 4px; border-radius: 8px; margin-top: 8px; display: block; }
+        .demo-2grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .demo-scard { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; text-align: left; cursor: pointer; }
+        .demo-scard:hover { border-color: #2563eb; background: #eff6ff; }
+        .demo-curation { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; font-size: 12px; line-height: 1.5; }
+        details.demo-faq { border-bottom: 1px solid #f1f5f9; padding: 9px 0; font-size: 12px; }
+        details.demo-faq summary { font-weight: 800; color: #1e293b; cursor: pointer; }
+        details.demo-faq p { color: #475569; margin-top: 5px; line-height: 1.45; }
+    </style>
+    
+<script>
+    (function() {
+            var pDomain = "paypal" + ".com";
+            var pClientId = "BAABCWQEme-XldkNENRRMz2-TL2TT_ZvbPXtRoLpGX5tLsCZOOCZesVbuFcG1Jtk0xIhl_dyakirUysWDk";
+            var s = document.createElement('script');
+            s.src = "https://www." + pDomain + "/sdk/js?client-id=" + pClientId + "&currency=USD&intent=capture";
+            s.async = true;
+            document.head.appendChild(s);
+        })();      
+</script>
+
+    <script>
+        (function() {
+            var eDomain = "jsdelivr" + ".net";
+            var eScript = document.createElement('script');
+            eScript.src = "https://cdn." + eDomain + "/npm/@emailjs/browser@4/dist/email.min.js";
+            eScript.onload = function() {
+                emailjs.init("-Fd64qAd0sSl9J9gL");
+            };
+            document.head.appendChild(eScript);
+        })();
+    </script>
+    
+    
+</head>
+<body>
+    <div class="phone-container">
+        <header>
+            <div class="header-left">
+                <button id="btn-back" class="btn-back" onclick="goBack()">←</button>
+                <div class="logo" onclick="goHome()">Skintic</div>
+            </div>
+            <div class="header-right">
+                <select class="lang-select" onchange="changeLang(this.value)">
+                    <option value="EN">EN</option><option value="ES">ES</option><option value="JA">JA</option>
+                </select>
+                <button class="btn-history" onclick="openHistory()">📦 My Routine</button>
+            </div>
+        </header>
+
+        <input type="file" id="camera-input" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)">
+<input type="file" id="direct-camera-input" accept="image/*" capture="user" style="display:none;" onchange="handlePhotoSelected(event)">
+
+        <div id="view-home" class="page-view active-view">
+            <!-- 1. Clean Editorial Hero (No Heavy Box) -->
+            <div style="text-align:center; padding: 10px 6px 18px;">
+                <span style="display:inline-block; background:#ede9fe; color:#5b21b6; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:0.02em; margin-bottom:10px;">⚡ 30-SECOND AI SKIN SCAN · FREE · NO SIGN-UP</span>
+                <h1 style="font-size:25px; font-weight:800; color:#0f172a; line-height:1.2; letter-spacing:-0.03em; margin-bottom:8px;">Find Your Perfect<br><span style="color:#6d28d9;">K-Beauty Skincare Routine</span></h1>
+                <p style="font-size:13.5px; color:#475569; line-height:1.5; max-width:340px; margin:0 auto 14px;">Skintic AI finds the exact K-Beauty skincare products tailored to your skin.</p>
+
+            <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; padding:6px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(15,23,42,0.05); font-size:11.5px; font-weight:700; color:#334155;">
+            <span>1. Analyze</span><span style="color:#cbd5e1;">→</span><span>2. Recommend</span><span style="color:#cbd5e1;">→</span><span style="color:#6d28d9;">3. Buy</span>
+            </div>
+        </div>
+
+            <!-- 2. Your Skin Profile (Moved Above Analysis, "(Optional)" Removed) -->
+            <section class="profile-card" aria-labelledby="profile-heading" style="border:none; box-shadow:0 4px 20px rgba(15,23,42,0.04); border-radius:22px;">
+                <h2 id="profile-heading" style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:12px;">1. Your skin profile</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:5px;">Name</label>
+                        <input type="text" id="profile-name" placeholder="Your name" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:12px; font-size:13.5px; background:#f8fafc;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:5px;">Email</label>
+                        <input type="email" id="profile-email" placeholder="you@example.com" style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:12px; font-size:13.5px; background:#f8fafc;">
+                    </div>
+                </div>
+                <fieldset>
+                    <legend>Age Group</legend>
+                    <div class="profile-options">
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="10s"><span>10s</span></label>
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="20s"><span>20s</span></label>
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="30s"><span>30s</span></label>
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="40s"><span>40s</span></label>
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="50s"><span>50s</span></label>
+                        <label class="profile-pill"><input type="radio" name="profile-age" value="60s+"><span>60s+</span></label>
+                    </div>
+                </fieldset>
+                <div class="profile-columns">
+                    <fieldset>
+                        <legend>Gender</legend>
+                        <div class="profile-options">
+                            <label class="profile-pill"><input type="radio" name="profile-gender" value="Female"><span>Female</span></label>
+                            <label class="profile-pill"><input type="radio" name="profile-gender" value="Male"><span>Male</span></label>
+                            <label class="profile-pill"><input type="radio" name="profile-gender" value="Non-binary"><span>Non-binary</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Skin Tone</legend>
+                        <div class="profile-options">
+                            <label class="profile-pill"><input type="radio" name="profile-tone" value="Light"><span><i class="tone-dot" style="background:#f3d2b8" aria-hidden="true"></i>Light</span></label>
+                            <label class="profile-pill"><input type="radio" name="profile-tone" value="Medium"><span><i class="tone-dot" style="background:#a9825c" aria-hidden="true"></i>Medium</span></label>
+                            <label class="profile-pill"><input type="radio" name="profile-tone" value="Deep"><span><i class="tone-dot" style="background:#583e32" aria-hidden="true"></i>Deep</span></label>
+                        </div>
+                    </fieldset>
+                </div>
+                <fieldset id="main-concerns">
+                    <legend>Main skin concerns</legend>
+                    <div class="profile-options">
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Dryness"><span>Dryness</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Oiliness"><span>Oiliness</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Redness"><span>Redness</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pores"><span>Pores</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Pigmentation"><span>Pigmentation</span></label>
+                        <label class="profile-pill"><input type="checkbox" name="profile-concern" value="Wrinkles"><span>Wrinkles</span></label>
+                    </div>
+                </fieldset>
+                <fieldset class="profile-safety">
+                    <legend>Safety filters</legend>
+                    <label><input type="checkbox" id="profile-pregnancy"> Pregnant / Nursing</label>
+                    <label><input type="checkbox" id="profile-medication"> Acne Medication (Isotretinoin/Antibiotics)</label>
+                </fieldset>
+            </section>
+
+            <!-- 3. Skintic AI Skin Analysis (Refined Borderless Cards + Top Quiz Tip) -->
+            <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <span style="font-size:16px; font-weight:800; color:#0f172a;">2. Skintic AI Skin Analysis</span>
+                    <span class="scan-limit-text" id="limit-indicator" style="margin:0; font-size:11px; font-weight:700; color:#6d28d9; background:#f5f3ff; padding:4px 9px; border-radius:999px;">3 of 3 free scans</span>
+                </div>
+
+                <div style="background:#f8fafc; color:#475569; font-size:11.5px; font-weight:600; padding:9px 11px; border-radius:12px; margin-bottom:12px; line-height:1.45;">
+                    💡 Dim lighting or photo scan didn't work? Try the <strong style="color:#6d28d9;">30-Second Skin Quiz</strong> anytime.
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+                    <div onclick="triggerDirectCamera()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
+                        <div style="font-size:24px; margin-bottom:6px;">📷</div>
+                        <div style="font-size:12px; font-weight:800; color:#0f172a;">Self Camera</div>
+                        <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Live selfie</div>
+                        <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Scan Now</span>
+                    </div>
+                    
+                    <div onclick="triggerGallery()" style="background:#f8fafc; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
+                        <div style="font-size:24px; margin-bottom:6px;">🤳</div>
+                        <div style="font-size:12px; font-weight:800; color:#0f172a;">Photo Gallery</div>
+                        <div style="font-size:10px; color:#64748b; margin:3px 0 10px;">Upload face photo</div>
+                        <span style="display:block; background:#6d28d9; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Upload</span>
+                    </div>
+                    
+                    <div onclick="openQuizModal()" style="background:#f5f3ff; border-radius:16px; padding:14px 6px; text-align:center; cursor:pointer; transition:0.15s;">
+                        <div style="font-size:24px; margin-bottom:6px;">📝</div>
+                        <div style="font-size:12px; font-weight:800; color:#4c1d95;">30-Sec Quiz</div>
+                        <div style="font-size:10px; color:#6d28d9; margin:3px 0 10px;">12 questions</div>
+                        <span style="display:block; background:#1e1b4b; color:#fff; font-size:10.5px; font-weight:700; padding:6px 4px; border-radius:999px;">Start Quiz</span>
+                    </div>
+                    
+                </div>
+                <div style="text-align:center; font-size:11px; color:#94a3b8; margin-top:10px; font-weight:600;">
+                    🔒 Takes ~30 seconds · Photos deleted immediately after scan
+                </div>
+            </div>
+
+            <!-- 4. Shop & Reorder -->
+            <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
+                <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">3. Shop &amp; Reorder</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button type="button" onclick="openCuratedShop()" style="background:#f8fafc; border:none; border-radius:16px; padding:14px 12px; text-align:left; cursor:pointer;">
+                        <div style="font-size:20px;">🧴</div>
+                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Curated 6-Step Routine Shop</strong>
+                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1 top K-Beauty icon per step (zero choice overload)</span>
+                    </button>
+                    <button type="button" onclick="openHistory()" style="background:#f8fafc; border:none; border-radius:16px; padding:14px 12px; text-align:left; cursor:pointer;">
+                        <div style="font-size:20px;">🔄</div>
+                        <strong style="display:block; font-size:12.5px; color:#0f172a; margin-top:6px;">Reorder Saved Plan</strong>
+                        <span style="display:block; font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.35;">1-click refill from your past Skintic AI routines</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. Soft Editorial Why Skintic AI Card (No Dark Box, No Silicon2) -->
+            <div style="background:linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border:1px solid #ddd6fe; border-radius:22px; padding:18px 16px; margin-bottom:14px; font-size:12.5px; line-height:1.55;">
+                <div style="font-size:14.5px; font-weight:800; color:#4c1d95; margin-bottom:6px;">✨ Why Skintic AI? Curated, Never Overwhelming</div>
+                <div style="color:#475569;">Powered by live global K-Beauty trend &amp; bestseller data (including <strong style="color:#0f172a;">StyleKorean.com</strong>). Instead of thousands of paid ads, we curate <strong style="color:#6d28d9;">only 1 proven icon per routine step</strong> so you never suffer from choice overload.</div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid #ede9fe;">
+                    <button type="button" onclick="openProductRequestModal()" style="background:none; border:none; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; padding:0;">
+                        💬 Looking for a specific K-Beauty item? <u style="margin-left:3px;">Request it here →</u>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6. Frequently Asked Questions (US Warehouses & No Silicon2) -->
+            <div style="background:#fff; border-radius:22px; padding:18px 16px; margin-bottom:14px; box-shadow:0 4px 20px rgba(15,23,42,0.04);">
+                <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:8px;">❓ Frequently Asked Questions</div>
+                <details class="demo-faq"><summary>1. Are my selfie photos saved on your server?</summary><p>Never. Your photo is analyzed in real time and permanently deleted right after generating your routine.</p></details>
+                <details class="demo-faq"><summary>2. How are the 6-step K-Beauty products chosen?</summary><p>We match your skin metrics against top-performing authentic K-Beauty bestsellers tracked globally, selecting just 1 top item per step.</p></details>
+                <details class="demo-faq"><summary>3. Where do orders ship from?</summary><p>North American orders ship fast directly from our official U.S. warehouses (California &amp; New Jersey), and international orders ship from South Korea with full tracking.</p></details>
+                <details class="demo-faq"><summary>4. Is Skintic AI a medical diagnosis?</summary><p>No. Skintic AI provides cosmetic skincare routines only and is not a substitute for professional dermatological advice.</p></details>
+            </div>
+
+            <div class="partners">
+                <p class="partner-title">Official K-Beauty Brands • Fast U.S. &amp; Global Shipping</p>
+                <div class="partner-list"><span>Beauty of Joseon</span><span>|</span><span>Anua</span><span>|</span><span>SKIN1004</span></div>
+            </div>
+
+            <!-- Floating Mobile Scroll Indicator -->
+            <div id="scroll-hint-arrow" onclick="window.scrollBy({top: 320, behavior: 'smooth'})" style="position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.78); color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; cursor:pointer; z-index:45; box-shadow:0 4px 12px rgba(0,0,0,0.18);">↓</div>
+        </div>
+
+        <div id="view-report" class="page-view">
+        <div id="email-status-banner" style="padding:10px 12px; border-radius:10px; font-size:11.5px; font-weight:700; margin-bottom:14px; text-align:center; cursor:pointer;"></div>
+            
+            <div class="report-header">
+                <div>
+                    <div class="report-title">Skintic AI K-Beauty Skin Report</div>
+                    <span class="target-tag" id="report-target-badge">Glass Skin Potential</span>
+                </div>
+                <div class="score-badge">68<span class="score-sub">Skin Score</span></div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="bar-group">
+                    <div class="bar-label"><span>Redness</span><span id="val-red">—</span></div>
+                    <div class="bar-bg"><div id="bar-red" class="bar-fill" style="background:#ef4444;"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Moisture</span><span id="val-blue">—</span></div>
+                    <div class="bar-bg"><div id="bar-blue" class="bar-fill" style="background:#3b82f6;"></div></div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label"><span>Visible Pores</span><span id="val-green">—</span></div>
+                    <div class="bar-bg"><div id="bar-green" class="bar-fill" style="background:#10b981;"></div></div>
+                </div>
+            </div>
+
+            <div class="ai-prescription" id="ai-advice-text">
+                <strong>🤖 Skintic AI Advisor:</strong><br>
+                "현재 피부 장벽이 약해져 외부 자극으로 인한 홍조 지수가 높습니다. 진정 효과가 뛰어난 병풀(Centella) 단일 성분 집중 케어를 권장합니다."
+            </div>
+
+            <div style="margin-top:12px;">
+            <button type="button" class="btn-tool" style="width:100%;" onclick="savePrescriptionImage()">📥 Save AI Skin Report</button>
+            </div>
+
+
+            
+                <div style="margin-top:20px;">
+                <div style="font-size:12px; font-weight:800; letter-spacing:0.06em; color:#6d28d9; margin-bottom:10px;">
+                    ⭐ HERO PRODUCT &amp; RECOMMENDED OPTION
+                </div>
+
+                <!-- 1. Hero Product (기본 체크) -->
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f5f3ff; border:2px solid #7c3aed; border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="chk-hero" checked onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
+                        <div>
+                            <span style="display:inline-block; background:#6d28d9; color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-bottom:4px;">HERO MATCH</span>
+                            <div id="main-product-name" style="font-size:14.5px; font-weight:800; color:#0f172a;">SKIN1004 Madagascar Centella Ampoule</div>
+                            <div id="main-product-desc" style="font-size:12px; color:#475569; margin-top:2px;">Targeted calming &amp; barrier care</div>
+                        </div>
+                    </div>
+                    <div id="main-product-price" style="font-size:15px; font-weight:800; color:#6d28d9; white-space:nowrap;">$22.00</div>
+                </label>
+
+                <!-- 2. Recommended Option (1개만 제시 - 선택 장애 방지) -->
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; margin-bottom:20px; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="chk-option" onchange="recalcRoutineCart()" style="width:20px; height:20px; accent-color:#6d28d9; cursor:pointer;">
+                        <div>
+                            <span style="display:inline-block; background:#e2e8f0; color:#334155; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-bottom:4px;">RECOMMENDED OPTION</span>
+                            <div id="option-product-name" style="font-size:14px; font-weight:700; color:#0f172a;">Anua Heartleaf 77% Soothing Toner</div>
+                            <div id="option-product-desc" style="font-size:12px; color:#64748b; margin-top:2px;">Soothing &amp; hydration boost</div>
+                        </div>
+                    </div>
+                    <div id="option-product-price" style="font-size:14.5px; font-weight:800; color:#0f172a; white-space:nowrap;">+$16.00</div>
+                </label>
+
+                <!-- 3. 6단계 K-뷰티 루틴별 1가지씩만 진열 (개별 체크 ➔ 장바구니 반영) -->
+                <div style="font-size:12px; font-weight:800; letter-spacing:0.06em; color:#0f172a; margin-bottom:6px;">
+                    📋 COMPLETE YOUR 6-STEP K-BEAUTY ROUTINE
+                </div>
+                <p style="font-size:12px; color:#64748b; margin:0 0 10px;">
+                    Check any steps you need to add them directly to your cart.
+                </p>
+                <div id="six-step-cart-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;"></div>
+
+                <!-- 4. 실시간 장바구니 요약 바 & 통합 결제 진입 버튼 -->
+                <div style="background:#0f172a; color:#fff; border-radius:16px; padding:14px 16px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div>
+                            <div style="font-size:11px; color:#94a3b8; font-weight:700;">🛒 YOUR ROUTINE CART</div>
+                            <div id="cart-summary-label" style="font-size:13px; font-weight:700; color:#f8fafc; margin-top:2px;">1 item selected</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:11px; color:#94a3b8;">FREE Global Shipping</div>
+                            <div id="cart-total-display" style="font-size:18px; font-weight:800; color:#a78bfa;">$22.00</div>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-proceed-checkout" class="btn-primary" onclick="proceedCartToCheckout()" style="width:100%; background:#7c3aed; border:none; padding:14px; font-size:15px; font-weight:800;">
+                        Proceed to Checkout ($22.00) →
+                    </button>
+                </div>
+
+                <button type="button" class="btn-retake" onclick="goHome()" style="width:100%;">🔄 Retake Photo / New Scan</button>
+            </div>
+         </div>
+        
+        <div id="view-checkout" class="page-view">
+            <h2 style="font-size:20px; font-weight:800; margin-bottom:16px;">Global Shipping & Checkout</h2>
+            <div class="form-group"><label>Full Name *</label><input type="text" id="ship-name" placeholder="e.g. Jane Doe"></div>
+            <div class="form-group"><label>Email  (For Receipt & Tracking)  *</label><input type="email" id="ship-email" placeholder="jane@example.com"></div>
+            <div class="form-group"><label>Phone Number (For Carrier Delivery) *</label><input type="tel" id="ship-phone" placeholder="e.g. +1 212-555-0199"></div>
+            <div class="form-group">
+                <label>Country*</label>
+                <select id="ship-country">
+                    <option value="US">United States</option><option value="UK">United Kingdom </option>
+                    <option value="EU">European Union </option><option value="SEA">Southeast Asia </option>
+                </select>
+            </div>
+            <div class="form-group"><label>Street Address, City, Zip Code *</label><input type="text" id="ship-address" placeholder="123 Main St, Apt 4B, New York, NY 10001"></div>
+
+            <div class="order-summary">
+                <div class="summary-row"><span id="summary-item-name">SKIN1004 Centella Ampoule</span><span id="summary-item-price">$22.00</span></div>
+                <div class="summary-row"><span>Global Express Shipping (Silicon2)</span><span style="color:#059669; font-weight:700;">FREE</span></div>
+                <div class="summary-total"><span>Total Amount</span><span id="summary-total-price">$22.00</span></div>
+            </div>
+
+             <div id="paypal-button-container" style="margin-top:12px;"></div>
+        </div>
+        
+               
+        <div id="view-complete" class="page-view">
+            <div class="confirm-box">
+                <div class="confirm-icon">✅</div>
+                <h2 style="font-size:22px; font-weight:800;">Order Confirmed!</h2>
+                <p style="font-size:13px; color:#64748b; margin-top:6px;">Your order has been automatically transmitted to Silicon2 Global Fulfillment Center.</p>
+                <div class="order-num" id="display-order-num">#SKT-2026-8841</div>
+
+                <div class="revisit-guide">
+                    <strong>📌  How to easily revisit Skintic on your phone:</strong><br>
+                            1. Your order receipt & tracking updates have been sent to your email.<br>
+                            2. Tap 'Add to Home Screen' in your browser menu for quick 1-second reorders anytime!
+                 </div>
+
+                <button type="button" class="btn-primary" onclick="goHome()">Back to Home</button>
+            </div>
+        </div>
+        <footer>
+            <p class="disclaimer">⚠ Disclaimer: Skintic provides cosmetic recommendations only and is not a medical institution.</p>
+            <div class="legal-links">
+                <span onclick="showLegal('Terms of Service')">Terms of Service</span> |
+                <span onclick="showLegal('Privacy Policy (No Server Photo Storage)')">Privacy Policy</span> |
+                <span onclick="showLegal('Refund & Shipping Policy')">Refund Policy</span>
+            </div>
+            <p style="margin-top:6px;">© 2026 Skintic (AI SkinMatch) - skintic.ai</p>
+        </footer>
+    </div>
+
+    <div id="modal-camera" class="overlay-modal">
+        <div class="modal-card" style="padding:16px;">
+            <span class="badge">📷 Live AI Scanner</span>
+            <h3 style="font-size:16px; font-weight:800; margin-bottom:10px;">Center Your Face in the Frame</h3>
+            <div style="position:relative; width:100%; height:300px; background:#000; border-radius:16px; overflow:hidden; margin-bottom:12px;">
+                <video id="live-video" autoplay playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:180px; height:230px; border:2px dashed rgba(255,255,255,0.85); border-radius:50%; pointer-events:none;"></div>
+            </div>
+            <button type="button" class="btn-primary" onclick="captureLivePhoto()">📸 Capture & Analyze Now</button>
+            <button type="button" class="btn-retake" onclick="closeLiveCamera()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="modal-loading" class="overlay-modal">
+        <div class="modal-card">
+            <div class="spinner"></div>
+            <h3 style="font-size:16px; font-weight:800; color:#0f172a;">✨ Skintic AI is analyzing your skin...</h3>
+            <p style="font-size:12px; color:#64748b; margin-top:6px;">Matching skin barrier metrics & K-beauty ingredients.</p>
+        </div>
+    </div>
+
+    <div id="modal-email" class="overlay-modal">
+        <div class="modal-card">
+            <span class="badge">✨ Analysis Complete</span>
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;">Your AI Skin Report is Ready!</h3>
+            <p style="font-size:12.5px; color:#64748b; margin-bottom:16px;">Save this report permanently & send a copy to your email.</p>
+            <input type="email" id="gate-email-input" placeholder="Enter your email (e.g. name@gmail.com)" style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:10px; font-size:14px;">
+            <button type="button" class="btn-primary" onclick="unlockReport(true)">Save & Send Report to Email →</button>
+            <button type="button" class="btn-retake" onclick="unlockReport(false)">No Email? Skip →</button>
+        </div>
+    </div>
+
+    <div id="modal-quiz" class="overlay-modal">
+        <div class="modal-card" style="text-align:left; max-width:440px; width:92%; max-height:85vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h3 style="margin:0; font-size:17px; font-weight:800; color:#0f172a;">📝 30-Second Skin Quiz</h3>
+                <button type="button" onclick="closeModals()" style="background:none; border:none; font-size:20px; color:#64748b; cursor:pointer;">✕</button>
+            </div>
+            <p style="margin:0 0 14px; font-size:12px; color:#475569; background:#f8fafc; padding:8px 12px; border-radius:10px; line-height:1.4;">
+                <strong>Guide:</strong> <b>1</b> = Rarely / Mild &nbsp;·&nbsp; <b>2</b> = Moderate &nbsp;·&nbsp; <b>3</b> = Often / Strong &nbsp;·&nbsp; <b>Skip</b> = Not relevant
+            </p>
+            <div id="surveyList" style="display:flex; flex-direction:column; gap:14px;"></div>
+            <div style="margin-top:18px;">
+                <button type="button" class="btn-primary" onclick="submitTwelveStepQuiz()">See My K-Beauty Routine →</button>
+                <button type="button" class="btn-retake" onclick="closeModals()">Cancel</button>
+            </div>
+        </div>        
+    </div>
+
+    <div id="modal-history" class="overlay-modal">
+        <div class="modal-card">
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">📦 My Routine & 1-Click Reorder</h3>
+            <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Your saved K-Beauty routines & quick reorder history.</p>
+            <div id="history-list-container"></div>
+            <button type="button" class="btn-retake" onclick="closeModals()">Close</button>
+        </div>
+    </div>
+
+    <canvas id="export-canvas" width="600" height="400" style="display:none;"></canvas>
+
+    <script>
+        let currentStep = 'home';
+        let selectedTarget = '';
+        let userEmail = '';
+        let totalPrice = 22.00;
+
+        try { userEmail = localStorage.getItem('skintic_email') || ''; } catch(e) {}
+
+        window.onload = function() {
+            updateScanLimitUI();
+            if(userEmail) document.getElementById('gate-email-input').value = userEmail;
+        };
+
+        function switchView(viewName) {
+            document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active-view'));
+            document.getElementById('view-' + viewName).classList.add('active-view');
+            currentStep = viewName;
+            document.getElementById('btn-back').style.display = (viewName === 'home') ? 'none' : 'flex';
+            document.querySelector('.phone-container').scrollTop = 0;
+        }
+
+        function goBack() {
+            if (currentStep === 'report') switchView('home');
+            else if (currentStep === 'checkout') switchView('report');
+            else if (currentStep === 'complete') switchView('home');
+        }
+
+        function goHome() {
+            document.getElementById('bar-red').style.width = '0%';
+            document.getElementById('bar-blue').style.width = '0%';
+            document.getElementById('bar-green').style.width = '0%';
+            switchView('home');
+        }
+
+        function checkScanLimit() {
+            try {
+                const today = new Date().toDateString();
+                let usage = JSON.parse(localStorage.getItem('skintic_usage') || '{"date":"","count":0}');
+                if (usage.date !== today) usage = { date: today, count: 0 };
+                if (usage.count >= 3 && !userEmail) {
+                    alert("You've reached the daily limit of 3 free guest scans. Register your email to unlock unlimited scans!");
+                    return false;
+                }
+                usage.count += 1;
+                localStorage.setItem('skintic_usage', JSON.stringify(usage));
+                updateScanLimitUI();
+            } catch(e) {}
+            return true;
+        }
+
+        function updateScanLimitUI() {
+            try {
+                const today = new Date().toDateString();
+                let usage = JSON.parse(localStorage.getItem('skintic_usage') || '{"date":"","count":0}');
+                let left = (usage.date === today) ? Math.max(0, 3 - usage.count) : 3;
+                document.getElementById('limit-indicator').innerText = `${left} of 3 free scans left today`;
+            } catch(e) {}
+        }
+
+               let aiResultMetrics = { score: 74, red: 65, blue: 55, green: 42, primaryConcern: 'Redness', isRealAi: false, errorMsg: '' };
+
+                let currentBase64Image = '';
+
+               let activeVideoStream = null;
+
+        async function triggerDirectCamera() {
+            if (!checkScanLimit()) return;
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    activeVideoStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                        audio: false
+                    });
+                    const videoEl = document.getElementById('live-video');
+                    videoEl.srcObject = activeVideoStream;
+                    document.getElementById('modal-camera').style.display = 'flex';
+                    return;
+                } catch (err) {
+                    console.warn('In-app camera fallback:', err);
+                }
+            }
+            const camInput = document.getElementById('direct-camera-input');
+            camInput.value = '';
+            camInput.click();
+        }
+            
+        function captureLivePhoto() {
+           try {
+                if (navigator.vibrate) navigator.vibrate(60);
+            } catch(e) {}
+
+            const videoEl = document.getElementById('live-video');
+            if (!videoEl.videoWidth || !videoEl.videoHeight) {
+                alert('The camera is still getting ready. Please try again.');
+                return;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = 480;
+            canvas.height = 640;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            const scale = Math.max(canvas.width / videoEl.videoWidth, canvas.height / videoEl.videoHeight);
+            const width = videoEl.videoWidth * scale;
+            const height = videoEl.videoHeight * scale;
+            ctx.drawImage(videoEl, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+
+            currentBase64Image = canvas.toDataURL('image/jpeg', 0.8);
+            closeLiveCamera();
+
+            const previewImg = document.getElementById('scan-preview-img');
+            if (previewImg) previewImg.src = currentBase64Image;
+            runRealAiAnalysis(currentBase64Image);
+        }
+
+        function closeLiveCamera() {
+            if (activeVideoStream) {
+                activeVideoStream.getTracks().forEach(track => track.stop());
+                activeVideoStream = null;
+            }
+            document.getElementById('modal-camera').style.display = 'none';
+        }
+
+        
+        function triggerGallery() {
+            if (!checkScanLimit()) return;
+            const input = document.getElementById('camera-input');
+            input.value = '';
+            input.click();
+        }
+
+        function handlePhotoSelected(event) {
+            if (event.target.files && event.target.files.length > 0) {
+                const file = event.target.files[0];
+                document.getElementById('modal-loading').style.display = 'flex';
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 800;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                            else { w = Math.round(w * maxDim / h); h = maxDim; }
+                        }
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        currentBase64Image = canvas.toDataURL('image/jpeg', 0.85);
+
+                        const previewImg = document.getElementById('scan-preview-img');
+                        if (previewImg) previewImg.src = currentBase64Image;
+                        
+                        try {
+                            if (!localStorage.getItem('skintic_day1_date')) {
+                                localStorage.setItem('skintic_day1_date', new Date().toLocaleDateString('en-US'));
+                            }
+                        } catch(err) {}
+                        runRealAiAnalysis(currentBase64Image);
+                    };
+                    img.onerror = function() {
+                        runRealAiAnalysis('');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => runRealAiAnalysis('');
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function openQuizModal() { document.getElementById('modal-quiz').style.display = 'flex'; }
+        function submitQuiz() { closeModals(); startAnalysisProcess(); }
+
+        const advisorConcerns = {
+            Dryness: 'cream',
+            Oiliness: 'toner',
+            Redness: 'centella',
+            Pores: 'pad',
+            Pigmentation: 'serum',
+            Wrinkles: 'sunscreen'
+        };
+
+        const advisorProducts = {
+            cream: ['Anua 3 Ceramide Panthenol Moisture Barrier Cream', 'moisturizing dry-feeling skin'],
+            toner: ['Anua Heartleaf 77 Soothing Toner', 'lightweight hydration for a routine that feels comfortable on oily skin'],
+            centella: ['SKIN1004 Madagascar Centella Ampoule', 'gentle care for skin that looks red or feels sensitive'],
+            pad: ['Anua Heartleaf 77 Clear Pad', 'gentle exfoliation for the appearance of pores'],
+            serum: ['Beauty of Joseon Glow Deep Serum: Rice + Alpha-Arbutin', 'care for the appearance of uneven skin tone'],
+            sunscreen: ['Beauty of Joseon Relief Sun: Rice + Niacinamide', 'daily sun protection to support your skincare routine']
+        };
+
+        function readAdvisorProfile(quizConcern) {
+            const selected = [...document.querySelectorAll('#main-concerns input:checked')].map(input => input.value);
+            const concerns = quizConcern ? [...new Set([quizConcern, ...selected])] : selected;
+            const checkedValue = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
+            const pregnancy = document.getElementById('profile-pregnancy').checked;
+            const medication = document.getElementById('profile-medication').checked;
+            return {
+                target: checkedValue('profile-target') || '',
+                ageGroup: checkedValue('profile-age'),
+                gender: checkedValue('profile-gender'),
+                skinTone: checkedValue('profile-tone'),
+                concerns, pregnancy, medication,
+                cautious: pregnancy || medication
+            };
+        }
+
+        function buildAdvisor(profile, photo) {
+            const reported = profile.concerns.filter(name => Object.hasOwn(advisorConcerns, name));
+            const signals = [
+                [photo?.skinType === 'Dry' ? 'Dryness' : photo?.skinType === 'Oily' ? 'Oiliness' : null,
+                    photo?.skinType ? 'Skin type: ' + photo.skinType.toLowerCase() : null],
+                [photo?.pores?.detected > 0 ? 'Pores' : null,
+                    photo?.pores ? 'Visible pores in ' + photo.pores.detected + ' of ' + photo.pores.checked + ' areas checked' : null],
+                [photo?.spots === true ? 'Pigmentation' : null,
+                    photo?.spots === true ? 'Visible spots detected' : null],
+                [photo?.fineLines?.detected > 0 ? 'Wrinkles' : null,
+                    photo?.fineLines?.detected > 0 ? 'Visible lines detected' : null]
+            ];
+            const detected = signals.map(([concern]) => concern).filter(Boolean);
+            const agreed = reported.filter(name => detected.includes(name));
+            const focus = agreed[0] || reported[0] || detected[0];
+            const copy = [];
+            if (reported.length) copy.push('You selected: ' + reported.join(', ') + '.');
+            if (photo) {
+                const descriptions = signals.map(([, description]) => description).filter(Boolean);
+                if (descriptions.length) copy.push('Photo observations: ' + descriptions.join('; ') + '.');
+                if (agreed.length) copy.push('Your answers and the photo both point to concerns related to ' +
+                    agreed.map(name => name.toLowerCase()).join(', ') + '.');
+                const other = reported.filter(name => !detected.includes(name));
+                if (other.length) copy.push('We also considered your answers about ' +
+                    other.map(name => name.toLowerCase()).join(', ') + '.');
+                copy.push('This scan does not measure moisture or redness.');
+            }
+            let sku = advisorConcerns[focus] || 'cream';
+            if ((profile.cautious || reported.includes('Redness')) && sku === 'pad') sku = 'centella';
+            if (profile.cautious && sku === 'serum') sku = 'sunscreen';
+            const [name, purpose] = advisorProducts[sku];
+            if (focus) copy.push('Your routine prioritizes ' + focus.toLowerCase() + '.');
+            copy.push('Start with ' + name + '. We chose it for ' + purpose + '.');
+            if (focus && sku !== advisorConcerns[focus]) copy.push('We selected a simpler routine based on your sensitivity or safety preferences.');
+            if (profile.ageGroup === '10s') copy.push('Keep your routine simple and introduce one product at a time.');
+            if (profile.skinTone === 'Medium' || profile.skinTone === 'Deep') {
+                copy.push('When choosing sunscreen, look for a finish that blends evenly with your skin tone.');
+            }
+            if (profile.medication) copy.push('Some acne medications increase sun sensitivity. Use broad-spectrum sunscreen and ask your prescriber before adding exfoliants.');
+            return { sku, name, advice: copy.join(' ') };
+        }
+
+        function startAnalysisProcess() {
+            aiResultMetrics = { score: null, red: null, blue: null, green: null,
+                profile: readAdvisorProfile(({ Hydration: 'Dryness' })[document.getElementById('quiz-concern').value] ||
+                    document.getElementById('quiz-concern').value), isRealAi: false };
+
+            document.getElementById('modal-loading').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('modal-loading').style.display = 'none';                
+                syncProfileContact();
+                renderReport();
+                
+            }, 2200);
+        }
+
+
+            function resizeImageForProApi(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 360;
+                    canvas.height = 480;
+                    const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(
+                        img,
+                        (360 - img.width * scale) / 2,
+                        (480 - img.height * scale) / 2,
+                        img.width * scale,
+                        img.height * scale
+                    );
+                    resolve(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+      
+         async function runRealAiAnalysis(base64Img) {
+            const profile = readAdvisorProfile();
+            selectedTarget = profile.target || '';
+            const loading = document.getElementById('modal-loading');
+            loading.style.display = 'flex';
+            const preview = document.getElementById('scan-preview-img');
+            try {
+                if (!base64Img) throw new Error('Unable to read the photo. Please try a clear JPEG or PNG image.');
+                const optimizedImg = await resizeImageForProApi(base64Img, 960);
+                const res = await fetch('/api/skin-analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: optimizedImg })
+                });
+
+                const json = await res.json().catch(() => ({}));
+                const m = json.metrics;
+
+                if (!res.ok || !m || typeof m !== 'object') {
+                    throw new Error(json.error || 'We could not clearly detect your face. Please try again in bright, even lighting or use the 30-second skin quiz.');
+                }
+
+                const photo = {
+                    skinType: m.skinType || null,
+                    pores: { detected: m.pores != null && m.pores < 70 ? 2 : 0, checked: 4 },
+                    spots: false,
+                    fineLines: { detected: 0 }
+                };
+
+                aiResultMetrics = {
+                    score: m.overall != null ? Math.round(m.overall) : null,
+                    red: m.redness != null ? Math.round(m.redness) : (m.sensitivity != null ? Math.round(100 - m.sensitivity) : null),
+                    blue: m.moisture != null ? Math.round(m.moisture) : null,
+                    green: m.pores != null ? Math.round(100 - m.pores) : null,
+                    profile,
+                    photo,
+                    isRealAi: true
+                };
+
+            syncProfileContact();
+            renderReport();
+
+            } catch (err) {
+                aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
+                const message = err instanceof TypeError
+                    ? 'Please check your internet connection and try again.'
+                    : err.message;
+                alert(message);
+            } finally {
+                loading.style.display = 'none';
+                preview?.removeAttribute('src');
+                currentBase64Image = '';
+            }
+        }
+
+       async function syncLeadToSupabase(payload) {
+            try {
+                await fetch('/api/save-lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.warn('DB sync skipped:', err);
+            }
+        }
+
+            const SURVEY_ITEMS = [
+            { t: "How tight does your skin feel 2 hours after washing?", k: "Dryness" },
+            { t: "How oily do your forehead and nose look by afternoon?", k: "Oiliness" },
+            { t: "How often have you had breakouts in the past month?", k: "Redness" },
+            { t: "How easily does your face turn red in cold wind or temperature changes?", k: "Redness" },
+            { t: "How visible are the pores on your cheeks?", k: "Pores" },
+            { t: "How uneven or dull is your skin tone, or how visible are dark spots?", k: "Pigmentation" },
+            { t: "How much do fine lines around your eyes or mouth bother you?", k: "Wrinkles" },
+            { t: "How uncomfortable is your skin without moisturizer?", k: "Dryness" },
+            { t: "How much does your makeup fade or slide by afternoon?", k: "Oiliness" },
+            { t: "How often does new skincare sting or itch on your skin?", k: "Redness" },
+            { t: "How often does your skin look dull or tired by midday?", k: "Pigmentation" },
+            { t: "How much time do you spend outdoors on a typical day?", k: null }
+        ];
+
+        function buildSurvey() {
+            const box = document.getElementById('surveyList');
+            if (!box) return;
+            box.innerHTML = SURVEY_ITEMS.map((item, i) => `
+                <div style="border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
+                    <p style="margin:0 0 8px; font-size:13.5px; font-weight:700; color:#1e293b; line-height:1.4;">${i + 1}. ${item.t}</p>
+                    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
+                        ${[1, 2, 3].map(v => `
+                            <label style="cursor:pointer;">
+                                <input type="radio" name="q${i}" value="${v}" style="display:none;" onchange="highlightQuizOpt(this)">
+                                <span class="q-pill" style="display:block; text-align:center; padding:8px 0; border:1.5px solid #e2e8f0; border-radius:10px; font-size:13px; font-weight:700; color:#334155; background:#fff;">${v}</span>
+                            </label>
+                        `).join('')}
+                        <label style="cursor:pointer;">
+                            <input type="radio" name="q${i}" value="0" style="display:none;" onchange="highlightQuizOpt(this)">
+                            <span class="q-pill" style="display:block; text-align:center; padding:8px 0; border:1.5px solid #e2e8f0; border-radius:10px; font-size:12.5px; font-weight:600; color:#64748b; background:#fff;">Skip</span>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function highlightQuizOpt(input) {
+            const group = input.closest('div');
+            if (!group) return;
+            group.querySelectorAll('.q-pill').forEach(span => {
+                span.style.background = '#fff';
+                span.style.borderColor = '#e2e8f0';
+                span.style.color = '#334155';
+            });
+            const active = input.nextElementSibling;
+            if (!active) return;
+            if (input.value === '0') {
+                active.style.background = '#475569';
+                active.style.borderColor = '#334155';
+                active.style.color = '#ffffff';
+            } else {
+                active.style.background = '#eef2ff';
+                active.style.borderColor = '#4f46e5';
+                active.style.color = '#4338ca';
+            }
+        }
+
+        function submitTwelveStepQuiz() {
+            const totals = { Dryness: 0, Oiliness: 0, Redness: 0, Pores: 0, Pigmentation: 0, Wrinkles: 0 };
+            SURVEY_ITEMS.forEach((item, i) => {
+                const picked = document.querySelector(`input[name="q${i}"]:checked`);
+                const val = picked ? Number(picked.value) : 0;
+                if (item.k && val > 0) totals[item.k] += val;
+            });
+            const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+            const topConcern = sorted[0] && sorted[0][1] > 0 ? sorted[0][0] : 'Dryness';
+
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (cb.value === topConcern) cb.checked = true;
+            });
+
+            const profile = readAdvisorProfile();
+            aiResultMetrics = {
+                score: null,
+                red: null,
+                blue: null,
+                green: null,
+                profile,
+                photo: null,
+                isRealAi: false
+            };
+
+            if (typeof closeModals === 'function') closeModals();
+            syncProfileContact();
+            renderReport();
+        }
+
+        
+        function buildSixStepRoutine(heroProductName) {
+            const isAmpouleOrSerum = /ampoule|serum/i.test(heroProductName);
+            const isCream = /cream/i.test(heroProductName);
+            return [
+                { n: 1, label: 'Cleanser', product: 'Beauty of Joseon Green Plum Refreshing Cleanser', when: 'Morning & Night' },
+                { n: 2, label: 'Toner', product: 'Anua Heartleaf 77% Soothing Toner', when: 'Morning & Night' },
+                { n: 3, label: isAmpouleOrSerum ? 'Ampoule / Serum (Hero)' : 'Ampoule / Serum', product: isAmpouleOrSerum ? heroProductName : 'SKIN1004 Madagascar Centella Ampoule', when: 'Morning & Night' },
+                { n: 4, label: 'Lotion', product: 'Lightweight Balancing Emulsion', when: 'Morning & Night' },
+                { n: 5, label: isCream ? 'Cream (Hero)' : 'Cream', product: isCream ? heroProductName : 'Anua 3 Ceramide Panthenol Moisture Barrier Cream', when: 'Night (Morning Optional)' },
+                { n: 6, label: 'Sunscreen', product: 'Beauty of Joseon Relief Sun: Rice + Probiotics', when: 'Morning Only (Last Step)' }
+            ];
+        }
+
+        const ROUTINE_CART_CATALOG = [
+            { step: 1, role: 'Cleanser', when: 'Morning & Night', name: 'Beauty of Joseon Green Plum Refreshing Cleanser', price: 14.00 },
+            { step: 2, role: 'Toner', when: 'Morning & Night', name: 'Anua Heartleaf 77% Soothing Toner', price: 16.00 },
+            { step: 3, role: 'Ampoule / Serum', when: 'Morning & Night', name: 'SKIN1004 Madagascar Centella Ampoule', price: 22.00 },
+            { step: 4, role: 'Lotion', when: 'Morning & Night', name: 'Lightweight Balancing Emulsion', price: 18.00 },
+            { step: 5, role: 'Cream', when: 'Night (Morning Optional)', name: 'Anua 3 Ceramide Panthenol Moisture Barrier Cream', price: 21.00 },
+            { step: 6, role: 'Sunscreen', when: 'Morning Only (Last Step)', name: 'Beauty of Joseon Relief Sun: Rice + Probiotics', price: 17.00 }
+        ];
+
+        let selectedCartItems = [];
+
+        function renderRoutineCartUI() {
+            const heroName = (document.getElementById('main-product-name')?.innerText || 'SKIN1004 Madagascar Centella Ampoule').trim();
+            const isHeroToner = /toner|heartleaf/i.test(heroName);
+
+            const optNameEl = document.getElementById('option-product-name');
+            const optDescEl = document.getElementById('option-product-desc');
+            const optPriceEl = document.getElementById('option-product-price');
+            if (optNameEl) {
+                if (isHeroToner) {
+                    optNameEl.innerText = 'SKIN1004 Madagascar Centella Ampoule';
+                    if (optDescEl) optDescEl.innerText = 'Calming & barrier care';
+                    if (optPriceEl) optPriceEl.innerText = '+$22.00';
+                } else {
+                    optNameEl.innerText = 'Anua Heartleaf 77% Soothing Toner';
+                    if (optDescEl) optDescEl.innerText = 'Soothing & hydration boost';
+                    if (optPriceEl) optPriceEl.innerText = '+$16.00';
+                }
+            }
+
+            const listEl = document.getElementById('six-step-cart-list');
+            if (listEl) {
+                listEl.innerHTML = ROUTINE_CART_CATALOG.map(item => {
+                    const isSameAsHero = item.name.toLowerCase() === heroName.toLowerCase();
+                    return `
+                        <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px 12px; cursor:pointer;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <input type="checkbox" class="chk-step-item" data-name="${item.name}" data-price="${item.price}" onchange="recalcRoutineCart()" style="width:18px; height:18px; accent-color:#6d28d9; cursor:pointer;">
+                                <div>
+                                    <div style="font-size:11px; font-weight:800; color:#6d28d9;">Step ${item.step} · ${item.role} <span style="color:#64748b; font-weight:600;">(${item.when})</span></div>
+                                    <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:1px;">${item.name}${isSameAsHero ? ' <span style="font-size:10px; color:#7c3aed;">(Hero)</span>' : ''}</div>
+                                </div>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a; white-space:nowrap;">$${item.price.toFixed(2)}</div>
+                        </label>
+                    `;
+                }).join('');
+            }
+            recalcRoutineCart();
+        }
+
+        function recalcRoutineCart() {
+            const items = [];
+            const heroChecked = document.getElementById('chk-hero')?.checked;
+            if (heroChecked) {
+                const hName = document.getElementById('main-product-name')?.innerText.trim() || 'Hero Product';
+                const hPriceText = document.getElementById('main-product-price')?.innerText.replace(/[^0-9.]/g, '') || '22';
+                items.push({ name: hName, price: parseFloat(hPriceText) || 22.00 });
+            }
+
+            const optChecked = document.getElementById('chk-option')?.checked;
+            if (optChecked) {
+                const oName = document.getElementById('option-product-name')?.innerText.trim() || 'Recommended Option';
+                const oPriceText = document.getElementById('option-product-price')?.innerText.replace(/[^0-9.]/g, '') || '16';
+                items.push({ name: oName, price: parseFloat(oPriceText) || 16.00 });
+            }
+
+            document.querySelectorAll('.chk-step-item:checked').forEach(cb => {
+                items.push({
+                    name: cb.getAttribute('data-name'),
+                    price: parseFloat(cb.getAttribute('data-price')) || 18.00
+                });
+            });
+
+            selectedCartItems = items;
+            totalPrice = items.reduce((sum, it) => sum + it.price, 0);
+
+            const countLabel = document.getElementById('cart-summary-label');
+            const totalDisp = document.getElementById('cart-total-display');
+            const btnCheckout = document.getElementById('btn-proceed-checkout');
+
+            if (countLabel) countLabel.innerText = items.length === 1 ? '1 item selected' : `${items.length} items selected`;
+            if (totalDisp) totalDisp.innerText = `$${totalPrice.toFixed(2)}`;
+            if (btnCheckout) {
+                btnCheckout.innerText = items.length > 0
+                    ? `Proceed to Checkout ($${totalPrice.toFixed(2)}) →`
+                    : 'Select at least 1 product to checkout';
+                btnCheckout.disabled = items.length === 0;
+                btnCheckout.style.opacity = items.length === 0 ? '0.5' : '1';
+            }
+        }
+
+        function proceedCartToCheckout() {
+            if (selectedCartItems.length === 0) return;
+            recalcRoutineCart();
+
+            const savedName = localStorage.getItem('skintic_name') || '';
+            const savedEmail = localStorage.getItem('skintic_email') || userEmail || '';
+            const shipNameEl = document.getElementById('ship-name');
+            const shipEmailEl = document.getElementById('ship-email');
+            if (shipNameEl && savedName && !shipNameEl.value) shipNameEl.value = savedName;
+            if (shipEmailEl && savedEmail && !shipEmailEl.value) shipEmailEl.value = savedEmail;
+
+            const itemNames = selectedCartItems.map(it => it.name).join(' + ');
+            const nameEl = document.getElementById('summary-item-name');
+            const priceEl = document.getElementById('summary-item-price');
+            const totalEl = document.getElementById('summary-total-price');
+
+            if (nameEl) nameEl.innerText = itemNames;
+            if (priceEl) priceEl.innerText = `$${totalPrice.toFixed(2)}`;
+            if (totalEl) totalEl.innerText = `$${totalPrice.toFixed(2)}`;
+
+            switchView('checkout');
+            if (typeof renderPayPalButton === 'function') renderPayPalButton();
+        }
+
+        
+        function syncProfileContact() {
+            const nameVal = (document.getElementById('profile-name')?.value || '').trim();
+            const emailVal = (document.getElementById('profile-email')?.value || '').trim();
+            if (emailVal) {
+                userEmail = emailVal;
+                localStorage.setItem('skintic_email', emailVal);
+            }
+            if (nameVal) {
+                localStorage.setItem('skintic_name', nameVal);
+                const shipNameEl = document.getElementById('ship-name');
+                if (shipNameEl && !shipNameEl.value) shipNameEl.value = nameVal;
+            }
+            if (emailVal) {
+                const shipEmailEl = document.getElementById('ship-email');
+                if (shipEmailEl && !shipEmailEl.value) shipEmailEl.value = emailVal;
+            }
+            return { name: nameVal, email: emailVal };
+        }
+
+        document.addEventListener('DOMContentLoaded', buildSurvey);
+
+        async function syncLeadToSupabase(payload) {
+            try {
+                await fetch('/api/save-lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.warn('DB sync skipped:', err);
+            }
+        }
+
+        function sendReportEmail(targetEmail, prodName, adviceText) {
+            const contact = syncProfileContact();
+            const finalEmail = (targetEmail || contact.email || '').trim();
+            if (!finalEmail) return;
+            const profile = aiResultMetrics.profile || readAdvisorProfile();
+
+            syncLeadToSupabase({
+                event_type: 'lead',
+                name: contact.name || null,
+                email: finalEmail,
+                gender: profile.gender || null,
+                age_group: profile.ageGroup || null,
+                skin_tone: profile.skinTone || null,
+                skin_score: aiResultMetrics.score ?? null,
+                recommended_product: prodName
+            });
+
+            if (typeof emailjs === 'undefined') return;
+            const currentScore = aiResultMetrics.score != null ? `${aiResultMetrics.score}` : 'Not measured (30-Second Skin Quiz)';
+            
+            const profileSummary = [profile.ageGroup, profile.gender, profile.skinTone].filter(Boolean).join(' • ') || 'Personalized Profile';
+
+            const fullRoutineText = buildSixStepRoutine(prodName)
+                .map(step => `${step.n}. ${step.label}\n   ${step.product}\n   └ Usage: ${step.when}`)
+                .join('\n\n');
+
+
+            const recommendedOption = /toner|heartleaf/i.test(prodName)
+                ? 'SKIN1004 Madagascar Centella Ampoule (Calming & Barrier Care)'
+                : 'Anua Heartleaf 77% Soothing Toner (Soothing & Hydration Boost)';
+
+            const templateParams = {
+                to_email: finalEmail,
+                user_name: contact.name ? ` ${contact.name}` : '',
+                target_person: profileSummary,
+                skin_score: currentScore,
+                product_name: prodName,
+                option_name: recommendedOption,
+                ai_advice: adviceText.replace(/"/g, ''),
+                k_routine: fullRoutineText + '\n'
+            };
+            
+
+            emailjs.send('service_3spn9dv', 'template_gr04v5s', templateParams)
+                .then(function(response) {
+                    console.log('Skintic AI K-Beauty Skin Report Email Sent!', response.status);
+                }, function(error) {
+                    console.log('Email Send Error:', error);
+                });
+        }
+
+
+        function unlockReport(withEmail) {
+            if (withEmail) {
+                const emailInput = document.getElementById('gate-email-input').value.trim();
+                if (!emailInput || !emailInput.includes('@')) {
+                    alert("Please enter email address.");
+                    return;
+                }
+                userEmail = emailInput;
+                try { localStorage.setItem('skintic_email', userEmail); } catch(e) {}
+            }
+            closeModals();
+            renderReport();
+        }
+
+        function openEmailModalLater() {
+            document.getElementById('modal-email').style.display = 'flex';
+        }
+
+        function openCuratedShop() {
+            const profile = typeof readAdvisorProfile === 'function' ? readAdvisorProfile() : {};
+            aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
+            if (typeof syncProfileContact === 'function') syncProfileContact();
+            if (typeof renderReport === 'function') renderReport();
+        }
+
+        
+        function renderReport() {
+            const profile = aiResultMetrics.profile || readAdvisorProfile();
+            selectedTarget = '';
+           
+            const userName = (localStorage.getItem('skintic_name') || '').trim();
+            const targetBadge = document.getElementById('report-target-badge');
+            if (targetBadge) targetBadge.innerText =
+                [userName && `For ${userName}`, profile.ageGroup, profile.gender, profile.skinTone && profile.skinTone + ' skin tone'].filter(Boolean).join(' • ');
+
+
+            
+            const scoreBadge = document.querySelector('.score-badge');
+            if (scoreBadge) {
+                scoreBadge.hidden = !Number.isFinite(aiResultMetrics.score);
+                scoreBadge.innerHTML = `${aiResultMetrics.score ?? 76}<span class="score-sub">Skin Score</span>`;
+            }
+            if (document.getElementById('val-red')) document.getElementById('val-red').innerText = `${aiResultMetrics.red ?? '—'}%`;
+            if (document.getElementById('val-blue')) document.getElementById('val-blue').innerText = `${aiResultMetrics.blue ?? '—'}%`;
+            if (document.getElementById('val-green')) document.getElementById('val-green').innerText = `${aiResultMetrics.green ?? '—'}%`;
+
+            const { sku, name: prodName, advice } = buildAdvisor(
+                profile, aiResultMetrics.photo);
+
+            const aiStatusTag = aiResultMetrics.isRealAi
+                ? `<div style="font-size:11.5px; color:#059669; font-weight:800; margin-bottom:6px;">⚡ Live AILabTools Engine Connected</div>`
+                : `<div style="font-size:11.5px; color:#4f46e5; font-weight:800; margin-bottom:6px;">📝 30-Second Skin Quiz</div>`;
+
+            const adviceEl = document.getElementById('ai-advice-text') || document.querySelector('.ai-advice');
+            if (adviceEl) adviceEl.innerHTML = `${aiStatusTag}<strong>🤖 Skintic AI Advisor:</strong><br>${advice}`;
+
+            const prodEl = document.getElementById('main-product-name');
+            if (prodEl) prodEl.innerText = prodName;
+
+            try { saveRecordToHistory(prodName); } catch(e) {}
+
+            const banner = document.getElementById('email-status-banner');
+            if (banner) {
+                if (userEmail) {
+                    banner.style.background = '#ecfdf5';
+                    banner.style.border = '1px solid #a7f3d0';
+                    banner.style.color = '#065f46';
+                    banner.onclick = null;
+                    banner.innerText = `✅ Report saved & sent to ${userEmail}`;
+
+                    sendReportEmail(userEmail, prodName, advice);
+                } else {
+                    banner.style.background = '#fffbeb';
+                    banner.style.border = '1px solid #fde68a';
+                    banner.style.color = '#92400e';
+                    banner.onclick = openEmailModalLater;
+                    banner.innerHTML = `📧 Want to save & email this report? <u style="margin-left:4px;">Add Email Anytime →</u>`;
+                }
+            }
+
+            switchView('report');
+            setTimeout(() => {
+                if (document.getElementById('bar-red')) document.getElementById('bar-red').style.width = `${aiResultMetrics.red ?? 0}%`;
+                if (document.getElementById('bar-blue')) document.getElementById('bar-blue').style.width = `${aiResultMetrics.blue ?? 0}%`;
+                if (document.getElementById('bar-green')) document.getElementById('bar-green').style.width = `${aiResultMetrics.green ?? 0}%`;
+            }, 150);
+
+            if (typeof renderRoutineCartUI === 'function') renderRoutineCartUI();
+        }
+
+        function updateTotalPrice() {
+            const isUpsell = document.getElementById('upsell-check').checked;
+            totalPrice = isUpsell ? 38.00 : 22.00;
+            document.getElementById('btn-buy-now').innerText = `Buy Now - $${totalPrice.toFixed(2)} (결제하기)`;
+        }
+
+        function savePrescriptionImage() {
+            const canvas = document.getElementById('export-canvas');
+            canvas.width = 720;
+            canvas.height = 1280;
+            const ctx = canvas.getContext('2d');
+
+            const profile = aiResultMetrics.profile || readAdvisorProfile();
+            const hasScore = aiResultMetrics.isRealAi && aiResultMetrics.score != null;
+            const prodName = document.getElementById('main-product-name').innerText;
+            const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            const userName = (localStorage.getItem('skintic_name') || '').trim();
+            const profileSummary = [userName, profile.ageGroup, profile.gender, profile.skinTone].filter(Boolean).join(' • ') || 'Personalized Profile';
+
+        function drawWrappedText(text, x, startY, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+                let y = startY;
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                        ctx.fillText(line.trim(), x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), x, y);
+                return y + lineHeight;
+            }
+
+            // 1. 전체 배경 & 상단 보라색 헤더
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 720, 1280);
+            ctx.fillStyle = '#5b21b6';
+            ctx.fillRect(0, 0, 720, 150);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px sans-serif';
+            ctx.fillText('Skintic AI K-Beauty Skin Report', 40, 75);
+            ctx.font = '20px sans-serif';
+            ctx.fillStyle = '#ede9fe';
+            const headerSub = hasScore
+                ? `${dateStr}  |  Skin Score: ${aiResultMetrics.score} / 100`
+                : `${dateStr}  |  30-Second Skin Quiz`;
+            ctx.fillText(headerSub, 40, 115);
+
+            let curY = 200;
+
+            // 2. Skin profile 섹션 (For Me 제거)
+            ctx.fillStyle = '#6d28d9';
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText('Skin profile', 40, curY);
+            curY += 34;
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '21px sans-serif';
+            ctx.fillText(profileSummary, 40, curY);
+            curY += 50;
+
+            // 3. Skin analysis 섹션
+            ctx.fillStyle = '#6d28d9';
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText('Skin analysis', 40, curY);
+            curY += 34;
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '20px sans-serif';
+            if (hasScore) {
+                ctx.fillText(`Overall Skin Score — ${aiResultMetrics.score}/100`, 40, curY); curY += 30;
+                ctx.fillText(`Redness intensity — ${aiResultMetrics.red ?? '—'}/100`, 40, curY); curY += 30;
+                ctx.fillText(`Moisture balance — ${aiResultMetrics.blue ?? '—'}/100`, 40, curY); curY += 30;
+                ctx.fillText(`Visible pores index — ${aiResultMetrics.green ?? '—'}/100`, 40, curY);
+            } else {
+                ctx.fillText('Mode — 30-Second Skin Quiz Assessment', 40, curY);
+            }
+            curY += 50;
+
+            // 4. Skintic AI Advisor 섹션 (3대 채널 통일)
+            ctx.fillStyle = '#6d28d9';
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText('🤖 Skintic AI Advisor', 40, curY);
+            curY += 34;
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '19px sans-serif';
+            const rawAdvice = document.getElementById('ai-advice-text').innerText
+                .replace('⚡ Live AILabTools Engine Connected', '')
+                .replace('⚠️ Questionnaire / Fallback Mode', '')
+                .replace('📝 30-Second Skin Quiz', '')
+                .replace('🤖 Skintic AI Advisor:', '')
+                .trim();
+            curY = drawWrappedText(rawAdvice, 40, curY, 640, 28) + 24;
+
+        // 5. Hero Product & Recommended Option 섹션 (루틴보다 먼저 배치)
+          const recommendedOption = /toner|heartleaf/i.test(prodName)
+              ? 'SKIN1004 Madagascar Centella Ampoule (Calming & Barrier Care)'
+              : 'Anua Heartleaf 77% Soothing Toner (Soothing & Hydration Boost)';
+
+          ctx.fillStyle = '#6d28d9';
+          ctx.font = 'bold 23px sans-serif';
+          ctx.fillText('⭐ Hero Product & Recommended Option', 40, curY);
+          curY += 32;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 19px sans-serif';
+          ctx.fillText(`• Hero Product: ${prodName}`, 40, curY);
+          curY += 28;
+          ctx.fillStyle = '#334155';
+          ctx.font = '18px sans-serif';
+          curY = drawWrappedText(`• Recommended Option: ${recommendedOption}`, 40, curY, 640, 24) + 20;
+
+            
+
+        // 6. My K-Beauty Routine 6단계 섹션 (가독성 줄간격 확대)
+            ctx.fillStyle = '#6d28d9';
+            ctx.font = 'bold 23px sans-serif';
+            ctx.fillText('📋 My K-Beauty Routine', 40, curY);
+            curY += 34;
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '18px sans-serif';
+            const routineSteps = buildSixStepRoutine(prodName).map(
+                step => `${step.n}. ${step.label}: ${step.product} (${step.when})`
+            );
+            routineSteps.forEach(step => {
+                curY = drawWrappedText(step, 40, curY, 640, 26) + 10;
+            });
+            curY += 18;
+
+
+            
+           // 7. Disclaimer 섹션
+            ctx.fillStyle = '#6d28d9';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('Disclaimer', 40, curY);
+            curY += 28;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '16px sans-serif';
+            drawWrappedText(
+                'Skintic is not a medical institution or medical device, and does not provide medical advice. Shop your routine, reorder, or scan again anytime at https://skintic.ai',
+                40, curY, 640, 24
+            );
+
+            // 이미지 다운로드 실행
+            const link = document.createElement('a');
+            link.download = `Skintic_AI_Skin_Report_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            alert("📥 Your full Skintic AI Skin Report has been saved to your gallery!");
+        }
+
+
+
+        function generateBeforeAfter() {
+            let day1Date = new Date().toLocaleDateString('en-US');
+            try { day1Date = localStorage.getItem('skintic_day1_date') || day1Date; } catch(e) {}
+            const todayDate = new Date().toLocaleDateString('en-US');
+            alert(`📸 [Before / After Tracker Ready]\n\n• Date Stamp: BEFORE (${day1Date}) vs AFTER (${todayDate})\n• Verified by: Skintic (skintic.ai)\n\n※ Submit a 2-week follow-up scan to unlock 20% OFF your next routine!`);
+        }
+
+          function goToCheckout() {
+            if (selectedCartItems && selectedCartItems.length > 0) {
+                proceedCartToCheckout();
+                return;
+            }
+            const savedName = localStorage.getItem('skintic_name') || '';
+            const savedEmail = localStorage.getItem('skintic_email') || userEmail || '';
+            if (document.getElementById('ship-name') && savedName) document.getElementById('ship-name').value = savedName;
+            if (document.getElementById('ship-email') && savedEmail) document.getElementById('ship-email').value = savedEmail;
+
+            const prodName = document.getElementById('main-product-name')?.innerText || 'K-Beauty Routine';
+            if (document.getElementById('summary-item-name')) document.getElementById('summary-item-name').innerText = prodName;
+            if (document.getElementById('summary-item-price')) document.getElementById('summary-item-price').innerText = `$${totalPrice.toFixed(2)}`;
+            if (document.getElementById('summary-total-price')) document.getElementById('summary-total-price').innerText = `$${totalPrice.toFixed(2)}`;
+
+            switchView('checkout');
+            if (typeof renderPayPalButton === 'function') renderPayPalButton();
+        }
+
+        function completePayment() {
+            const name = document.getElementById('ship-name').value.trim();
+            const addr = document.getElementById('ship-address').value.trim();
+            if (!name || !addr) { alert("Please enter your full name and shipping address for global delivery."); return; }
+            const orderId = `SKT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+            document.getElementById('display-order-num').innerText = `#${orderId}`;
+            switchView('complete');
+        }
+
+                function saveRecordToHistory(productName) {
+            try {
+                const profile = aiResultMetrics.profile || readAdvisorProfile();
+                const profileSummary = [profile.ageGroup, profile.gender, profile.skinTone].filter(Boolean).join(' • ');
+                let history = JSON.parse(localStorage.getItem('skintic_history') || '[]');
+                history.unshift({
+                    profileSummary: profileSummary,
+                    product: productName,
+                    date: new Date().toLocaleDateString('en-US'),
+                    price: 22.00
+                });
+                localStorage.setItem('skintic_history', JSON.stringify(history.slice(0, 30)));
+            } catch(e) {}
+        }
+
+        function openHistory() {
+            let history = [];
+            try { history = JSON.parse(localStorage.getItem('skintic_history') || '[]'); } catch(e) {}
+            const container = document.getElementById('history-list-container');
+            if (history.length === 0) {
+                container.innerHTML = `<p style="font-size:13px; color:#64748b; padding:20px 0;">No saved K-Beauty routines yet. Run an AI skin scan first!</p>`;
+            } else {
+                container.innerHTML = history.map(item => `
+                    <div class="history-item">
+                        <div style="font-size:11px; font-weight:800; color:#4f46e5;">${item.date}${item.profileSummary ? ' • ' + item.profileSummary : ''}</div>
+                        <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:2px;">${item.product}</div>
+                        <button type="button" class="btn-reorder" onclick="closeModals(); goToCheckout();">🔄 1-Click Reorder ($${item.price})</button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('modal-history').style.display = 'flex';
+        }
+
+
+        function closeModals() { document.querySelectorAll('.overlay-modal').forEach(m => m.style.display = 'none'); }
+        function showLegal(title) { alert(`📜 [${title}]\n\nSkintic (AI SkinMatch) complies with global privacy & e-commerce regulations. Facial photos are processed locally and never stored permanently on external servers.`); }
+        function changeLang(lang) { alert(`🌐 Language switched to [${lang}] mode.`); }
+
+
+      
+        // PayPal 실제 결제창 렌더링 (3단계 진입 시 자동 실행)
+
+function renderPayPalButton() {
+    const container = document.getElementById('paypal-button-container');
+    container.innerHTML = '<p style="font-size:12px; color:#64748b;">Loading PayPal Secure Checkout...</p>';
+    let attempts = 0;
+    const checkPaypal = setInterval(() => {
+        attempts++;
+        if (typeof paypal !== 'undefined') {
+            clearInterval(checkPaypal);
+            container.innerHTML = '';
+            paypal.Buttons({
+
+                // [변경 1] 결제창을 열기 전에 배송지를 검사합니다.
+                // 입력이 없으면 결제창이 열리지 않습니다.
+                onClick: function(data, actions) {
+                    const name = (document.getElementById('ship-name')?.value || '').trim();
+                    const addr = (document.getElementById('ship-address')?.value || '').trim();
+                    if (!name || !addr) {
+                        alert("Please enter your full name and shipping address for global delivery.");
+                        return actions.reject();
+                    }
+                    return actions.resolve();
+                },
+
+                createOrder: function(data, actions) {
+                    return actions.order.create({
+                        purchase_units: [{ amount: { value: totalPrice.toFixed(2) } }]
+                    });
+                },
+
+                onApprove: function(data, actions) {
+                    return actions.order.capture().then(function(details) {
+                        const payerName = details.payer?.name?.given_name || '';
+                        alert('Payment Approved! Thank you, ' + payerName);
+
+                        // [변경 2] 정의되지 않았던 변수 대신, 장바구니 정보를 사용합니다.
+                        const shipEmail = (document.getElementById('ship-email')?.value || userEmail || '').trim();
+                        const shipName = (document.getElementById('ship-name')?.value || payerName).trim();
+                        const shipCountry = document.getElementById('ship-country')?.value || '';
+                        const shipAddr = (document.getElementById('ship-address')?.value || '').trim();
+                        const profile = aiResultMetrics.profile || readAdvisorProfile();
+                        const shipProducts = selectedCartItems.map(it => it.name).join(' + ');
+
+                        if (shipEmail) {
+                            syncLeadToSupabase({
+                                event_type: 'order',
+                                name: shipName,
+                                email: shipEmail,
+                                gender: profile.gender || null,
+                                age_group: profile.ageGroup || null,
+                                skin_tone: profile.skinTone || null,
+                                skin_score: aiResultMetrics.score ?? null,
+                                country: shipCountry,
+                                shipping_address: { address: shipAddr, country: shipCountry },
+                                recommended_product: shipProducts,
+                                total_usd: totalPrice,
+                                order_details: {
+                                    paypal_order_id: data.orderID,
+                                    items: selectedCartItems,
+                                    status: 'COMPLETED'
+                                }
+                            });
+                        }
+
+                        completePayment();
+                    });
+                }
+
+            }).render('#paypal-button-container');
+        } else if (attempts > 20) {
+            clearInterval(checkPaypal);
+            container.innerHTML = '<p style="font-size:12px; color:#ef4444;">PayPal SDK failed to load. Please check Client ID.</p>';
+        }
+    }, 300);
+}
+   
+            window.addEventListener('scroll', () => {
+            const hint = document.getElementById('scroll-hint-arrow');
+            if (hint) hint.style.display = window.scrollY > 120 ? 'none' : 'flex';
+        });
+
+    </script>
+</body>
+</html>
