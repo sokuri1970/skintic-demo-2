@@ -886,18 +886,25 @@
             }
         }
 
-       async function syncLeadToSupabase(payload) {
-            try {
-                await fetch('/api/save-lead', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                console.warn('DB sync skipped:', err);
-            }
-        }
-
+async function syncLeadToSupabase(payload) {
+    try {
+        const response = await fetch('/api/save-lead', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        return {
+            ok: response.ok,
+            status: response.status,
+            error: data.error || '',
+            id: data.id || ''
+        };
+    } catch (err) {
+        console.warn('DB sync failed:', err);
+        return { ok: false, status: 0, error: 'network' };
+    }
+}
             const SURVEY_ITEMS = [
             { t: "How tight does your skin feel 2 hours after washing?", k: "Dryness" },
             { t: "How oily do your forehead and nose look by afternoon?", k: "Oiliness" },
@@ -1138,17 +1145,6 @@
 
         document.addEventListener('DOMContentLoaded', buildSurvey);
 
-        async function syncLeadToSupabase(payload) {
-            try {
-                await fetch('/api/save-lead', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                console.warn('DB sync skipped:', err);
-            }
-        }
 
         function sendReportEmail(targetEmail, prodName, adviceText) {
             const contact = syncProfileContact();
@@ -1536,13 +1532,13 @@ function renderPayPalButton() {
             container.innerHTML = '';
             paypal.Buttons({
 
-                // [변경 1] 결제창을 열기 전에 배송지를 검사합니다.
-                // 입력이 없으면 결제창이 열리지 않습니다.
+                // 결제창을 열기 전에 이름, 이메일, 주소를 검사합니다.
                 onClick: function(data, actions) {
                     const name = (document.getElementById('ship-name')?.value || '').trim();
+                    const email = (document.getElementById('ship-email')?.value || '').trim();
                     const addr = (document.getElementById('ship-address')?.value || '').trim();
-                    if (!name || !addr) {
-                        alert("Please enter your full name and shipping address for global delivery.");
+                    if (!name || !email || !addr) {
+                        alert("Please enter your full name, email, and shipping address for global delivery.");
                         return actions.reject();
                     }
                     return actions.resolve();
@@ -1555,11 +1551,8 @@ function renderPayPalButton() {
                 },
 
                 onApprove: function(data, actions) {
-                    return actions.order.capture().then(function(details) {
+                    return actions.order.capture().then(async function(details) {
                         const payerName = details.payer?.name?.given_name || '';
-                        alert('Payment Approved! Thank you, ' + payerName);
-
-                        // [변경 2] 정의되지 않았던 변수 대신, 장바구니 정보를 사용합니다.
                         const shipEmail = (document.getElementById('ship-email')?.value || userEmail || '').trim();
                         const shipName = (document.getElementById('ship-name')?.value || payerName).trim();
                         const shipCountry = document.getElementById('ship-country')?.value || '';
@@ -1567,27 +1560,31 @@ function renderPayPalButton() {
                         const profile = aiResultMetrics.profile || readAdvisorProfile();
                         const shipProducts = selectedCartItems.map(it => it.name).join(' + ');
 
-                        if (shipEmail) {
-                            syncLeadToSupabase({
-                                event_type: 'order',
-                                name: shipName,
-                                email: shipEmail,
-                                gender: profile.gender || null,
-                                age_group: profile.ageGroup || null,
-                                skin_tone: profile.skinTone || null,
-                                skin_score: aiResultMetrics.score ?? null,
-                                country: shipCountry,
-                                shipping_address: { address: shipAddr, country: shipCountry },
-                                recommended_product: shipProducts,
-                                total_usd: totalPrice,
-                                order_details: {
-                                    paypal_order_id: data.orderID,
-                                    items: selectedCartItems,
-                                    status: 'COMPLETED'
-                                }
-                            });
-                        }
+                        const result = await syncLeadToSupabase({
+                            event_type: 'order',
+                            name: shipName,
+                            email: shipEmail,
+                            gender: profile.gender || null,
+                            age_group: profile.ageGroup || null,
+                            skin_tone: profile.skinTone || null,
+                            skin_score: aiResultMetrics.score ?? null,
+                            country: shipCountry,
+                            shipping_address: { address: shipAddr, country: shipCountry },
+                            recommended_product: shipProducts,
+                            order_details: {
+                                paypal_order_id: data.orderID,
+                                items: selectedCartItems
+                            }
+                        });
 
+                        if (result.ok) {
+                            alert('Payment Approved! Thank you, ' + payerName);
+                        } else {
+                            console.error('Order save failed:', result);
+                            alert('Payment Approved! Thank you, ' + payerName + '.\n\n' +
+                                'We could not record your order automatically. ' +
+                                'Please keep this PayPal order ID and contact support: ' + data.orderID);
+                        }
                         completePayment();
                     });
                 }
