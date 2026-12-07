@@ -1163,6 +1163,7 @@ async function syncLeadToSupabase(payload) {
                 recommended_product: prodName
             });
 
+            /* [주석 처리] EmailJS 발송 중지 (무료 한도 관리)
             if (typeof emailjs === 'undefined') return;
             const currentScore = aiResultMetrics.score != null ? `${aiResultMetrics.score}` : 'Not measured (30-Second Skin Quiz)';
             
@@ -1195,6 +1196,7 @@ async function syncLeadToSupabase(payload) {
                 }, function(error) {
                     console.log('Email Send Error:', error);
                 });
+            */
         }
 
 
