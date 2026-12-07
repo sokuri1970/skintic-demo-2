@@ -1,22 +1,90 @@
 const { randomBytes } = require('node:crypto');
 
-// Vercel 환경변수: AILABTOOLS_API_KEY
+// Skin Analyze Pro (AILabTools). Vercel 환경변수: AILABTOOLS_API_KEY
 const endpoint = 'https://www.ailabapi.com/api/portrait/analysis/skin-analysis-pro';
-const score = value => typeof value === 'number' && value >= 0 && value <= 100 ? value : null;
+const SKIN_TYPES = ['Oily', 'Dry', 'Normal', 'Combination'];
+
+// AILabTools error_detail.code 기준 사용자 안내 문구
+const FACE_ERROR_MESSAGES = {
+  ERROR_NO_FACE_IN_FILE: 'No face was found in the photo. Please upload a clear photo of your face.',
+  ERROR_FACE_NOT_FACING_FORWARD: 'Please face the camera directly and try again.',
+  ERROR_POOR_FACE_LIGHTING: 'The lighting is too dark or too bright. Please try again in even light.',
+  ERROR_BLURRY_FACE: 'The photo is blurry. Please hold still and try again.',
+  ERROR_LOW_RESOLUTION: 'The photo resolution is too low. Please use a higher-quality photo.',
+  ERROR_HIGH_RESOLUTION: 'The photo resolution is too high. Please use a smaller photo.',
+  ERROR_OBSTRUCTED_FACE: 'Part of your face is covered. Please remove anything covering your face.',
+  ERROR_INCOMPLETE_FACE: 'Part of your face is outside the frame. Please keep your whole face in view.',
+  ERROR_FACE_SIZE_NOT_MEET_REQUIREMENTS: 'Your face is too small in the frame. Please move closer.',
+  ERROR_SMALL_FACE_SIZE: 'Your face is too small in the frame. Please move closer.',
+  ERROR_FACE_COUNT_INVALID: 'Please upload a photo with only one face.',
+  ERROR_POOR_FACE_QUALITY: 'The face quality is too low. Please try a clearer photo.',
+  ERROR_QUALITY_SCORE_NOT_MEET_REQUIREMENTS: 'The photo quality is too low. Please try a clearer photo.',
+  ERROR_FACE_UNRECOGNIZABLE: 'The face could not be recognized. Please try a clearer front-facing photo.',
+  FILE_DECODING_FAILURE: 'The photo could not be read. Please upload a JPEG photo.',
+  ERROR_INVALID_FILE: 'The photo could not be read. Please upload a JPEG photo.',
+  ERROR_ILLEGAL_FILE: 'The photo could not be read. Please upload a JPEG photo.',
+  FILE_CONTENT_NON_COMPLIANCE: 'The photo does not meet the requirements. Please try a different photo.'
+};
+
+const DEFAULT_FACE_MESSAGE = 'We could not analyze this photo. Please try a clear, well-lit, front-facing photo.';
+
+const inRange = (value, min = 0, max = 100) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max ? value : null;
+
+// 응답 필드가 객체이거나 JSON 문자열일 수 있으므로 둘 다 처리합니다.
+function asObject(value) {
+  if (typeof value === 'string') {
+    try { return JSON.parse(value); } catch { return null; }
+  }
+  return value && typeof value === 'object' ? value : null;
+}
+
+function readErrorCode(payload) {
+  const code = payload?.error_detail?.code;
+  return typeof code === 'string' ? code : '';
+}
+
+function readErrorMessage(payload) {
+  return payload?.error_detail?.code_message || payload?.error_detail?.message || '';
+}
 
 function normalize(payload) {
-  const result = payload.result ?? payload.data?.result;
-  const scores = result?.score_info;
-  if (!scores) return null;
+  const result = asObject(payload?.result);
+  const scores = asObject(result?.score_info);
+  if (!result || !scores) return null;
+
+  const quality = asObject(result.image_quality) || {};
+  const orientation = asObject(quality.face_orientation) || {};
+  const sensitivityBlock = asObject(result.sensitivity) || {};
+  const skinTypeBlock = asObject(result.skin_type) || {};
+
   const metrics = {
-    redness: score(result.sensitivity?.sensitivity_intensity),
-    sensitivity: score(scores.sensitivity_score),
-    moisture: score(scores.water_score),
-    pores: score(scores.pores_score),
-    overall: score(scores.total_score),
-    skinType: ['Oily', 'Dry', 'Normal', 'Combination'][result.skin_type?.skin_type] ?? null
+    overall: inRange(scores.total_score),
+    redness: inRange(sensitivityBlock.sensitivity_intensity),
+    sensitivity: inRange(scores.sensitivity_score),
+    moisture: inRange(scores.water_score),
+    pores: inRange(scores.pores_score),
+    blackhead: inRange(scores.blackhead_score),
+    acne: inRange(scores.acne_score),
+    wrinkle: inRange(scores.wrinkle_score),
+    darkCircle: inRange(scores.dark_circle_score),
+    oiliness: inRange(scores.oily_intensity_score),
+    melanin: inRange(scores.melanin_score),
+    rough: inRange(scores.rough_score),
+    skinType: SKIN_TYPES[skinTypeBlock.skin_type] ?? null,
+    imageQuality: {
+      faceRatio: inRange(quality.face_ratio, 0, 1),
+      hairOcclusion: inRange(quality.hair_occlusion, 0, 1),
+      yaw: Number.isFinite(orientation.yaw) ? orientation.yaw : null,
+      pitch: Number.isFinite(orientation.pitch) ? orientation.pitch : null,
+      roll: Number.isFinite(orientation.roll) ? orientation.roll : null
+    }
   };
-  return Object.values(metrics).some(value => value !== null) ? metrics : null;
+
+  const hasScores = Object.entries(metrics).some(
+    ([key, value]) => key !== 'imageQuality' && key !== 'skinType' && value !== null
+  );
+  return hasScores ? metrics : null;
 }
 
 module.exports = async function handler(req, res) {
@@ -39,7 +107,8 @@ module.exports = async function handler(req, res) {
   }
 
   if (!process.env.AILABTOOLS_API_KEY) {
-    return res.status(503).json({ error: 'The AILabTools API key is missing.' });
+    console.error('AILABTOOLS_API_KEY is not set.');
+    return res.status(503).json({ error: 'Skin analysis is temporarily unavailable.' });
   }
 
   const boundary = 'skintic-' + randomBytes(18).toString('hex');
@@ -61,11 +130,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(24000)
     });
 
-    if ([401, 403, 429].includes(response.status)) {
-      return res.status(502).json({ error: 'AILabTools rejected the credentials or reached its quota.' });
-    }
-
-    // 오류 응답: JSON이 아닐 수도 있으므로 먼저 텍스트로 받습니다.
+    // 응답이 JSON이 아닐 수 있으므로 텍스트로 받은 뒤 파싱합니다.
     const raw = await response.text();
     let payload = null;
     try {
@@ -74,33 +139,43 @@ module.exports = async function handler(req, res) {
       payload = null;
     }
 
-    if (!response.ok) {
-      const msg = payload?.error_detail?.status_message || payload?.error_msg || payload?.message || '';
-      console.error('AILabTools HTTP error:', response.status, msg);
-      return res.status(502).json({ error: `AILabTools HTTP ${response.status}${msg ? ': ' + msg : ''}` });
+    const errorCode = readErrorCode(payload);
+
+    // 성공 기준: HTTP 200 이고 error_detail.code가 비어 있으며 result가 있어야 합니다.
+    if (response.ok && !errorCode) {
+      const metrics = normalize(payload);
+      if (metrics) {
+        // 사진과 응답 맵은 저장하지 않고, 점수와 촬영 품질 값만 반환합니다.
+        return res.status(200).json({ metrics });
+      }
+      console.error('AILabTools returned no usable scores. HTTP', response.status);
+      return res.status(422).json({ error: DEFAULT_FACE_MESSAGE });
     }
 
-    if (!payload || typeof payload !== 'object') {
-      console.error('AILabTools unreadable response:', response.status, raw.slice(0, 120));
-      return res.status(502).json({ error: 'AILabTools returned an unreadable response. Please try again.' });
-    }
+    console.error('AILabTools error:', response.status, errorCode || 'NO_CODE', readErrorMessage(payload).slice(0, 200));
 
-    const code = payload.error_code;
-    const failed = code != null && String(code) !== '0';
-    const metrics = failed ? null : normalize(payload);
-    if (!metrics) {
-      const safeCode = /^\d{1,8}$/.test(String(code)) ? ' (code ' + code + ')' : '';
-      return res.status(422).json({ error: 'AILabTools returned no usable skin scores' + safeCode + '. Try a clear, well-lit front-facing photo.' });
+    if (errorCode === 'ERROR_NOT_ENOUGH_CREDITS' || response.status === 402) {
+      return res.status(503).json({ error: 'Skin analysis is temporarily unavailable. Please try again later.' });
     }
-
-    // 점수만 반환합니다. 사진과 응답 맵은 저장하지 않습니다.
-    return res.status(200).json({ metrics });
+    if (response.status === 429 || errorCode === 'ERROR_TOO_MANY_REQUESTS' || errorCode === 'AI_SERVICE_FLOW_RESTRICTION') {
+      return res.status(429).json({ error: 'Too many requests. Please wait a moment and try again.' });
+    }
+    if (response.status === 401 || response.status === 403) {
+      return res.status(502).json({ error: 'Skin analysis service rejected our credentials. Please contact support.' });
+    }
+    if (FACE_ERROR_MESSAGES[errorCode]) {
+      return res.status(422).json({ error: FACE_ERROR_MESSAGES[errorCode] });
+    }
+    if (response.status === 422) {
+      return res.status(422).json({ error: DEFAULT_FACE_MESSAGE });
+    }
+    return res.status(502).json({ error: 'Skin analysis is temporarily unavailable. Please try again.' });
   } catch (error) {
     console.error('skin-analysis error:', error.name, error.message);
     return res.status(502).json({
       error: error.name === 'TimeoutError'
-        ? 'AILabTools timed out. Please try again.'
-        : 'AILabTools could not be reached. Please try again.'
+        ? 'Skin analysis timed out. Please try again.'
+        : 'Skin analysis could not be reached. Please try again.'
     });
   }
 };
