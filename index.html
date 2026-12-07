@@ -855,21 +855,28 @@
 
                 const photo = {
                     skinType: m.skinType || null,
-                    pores: { detected: m.pores != null && m.pores < 70 ? 2 : 0, checked: 4 },
+                    imageQuality: m.imageQuality || null,
+                    pores: { detected: m.pores != null && m.pores < 70 ? 1 : 0, checked: 1 },
+                    poreScore: m.pores ?? null,
                     spots: false,
                     fineLines: { detected: 0 }
                 };
 
                 aiResultMetrics = {
                     score: m.overall != null ? Math.round(m.overall) : null,
-                    red: m.redness != null ? Math.round(m.redness) : (m.sensitivity != null ? Math.round(100 - m.sensitivity) : null),
-                    blue: m.moisture != null ? Math.round(m.moisture) : null,
+                    sensitivityScore: m.sensitivity != null ? Math.round(m.sensitivity) : null,
+                    moistureScore: m.moisture != null ? Math.round(m.moisture) : null,
+                    poreScore: m.pores != null ? Math.round(m.pores) : null,
+                    // 막대 그래프는 문제 정도입니다 (높을수록 더 심함)
+                    red: m.sensitivity != null ? Math.round(100 - m.sensitivity) : null,
+                    blue: m.moisture != null ? Math.round(100 - m.moisture) : null,
                     green: m.pores != null ? Math.round(100 - m.pores) : null,
                     profile,
                     photo,
                     isRealAi: true
                 };
 
+                
             syncProfileContact();
             renderReport();
 
@@ -1223,6 +1230,22 @@ async function syncLeadToSupabase(payload) {
             aiResultMetrics = { score: null, red: null, blue: null, green: null, profile, photo: null, isRealAi: false };
             if (typeof syncProfileContact === 'function') syncProfileContact();
             if (typeof renderReport === 'function') renderReport();
+        }
+
+        function concernLabel(score) {
+            if (score == null) return '—';
+            if (score < 50) return 'Severe';
+            if (score < 70) return 'Moderate';
+            if (score < 90) return 'Mild';
+            return 'None';
+        }
+
+        function overallGrade(score) {
+            if (score == null) return '';
+            if (score < 76) return 'Poor';
+            if (score < 88) return 'Fair';
+            if (score < 95) return 'Good';
+            return 'Excellent';
         }
 
         
